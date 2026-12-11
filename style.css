@@ -1,0 +1,180 @@
+:root {
+  --bg: #1b1440;
+  --ink: #2a1f5c;
+  --accent: #ffd21f;
+  --accent-dark: #c79a00;
+  --card: rgba(255, 255, 255, 0.94);
+  --swatch: transparent;
+  --swatch-solid: rgba(255, 255, 255, 0.85);
+  font-family: ui-rounded, "SF Pro Rounded", "Arial Rounded MT Bold", "Apple SD Gothic Neo",
+    "Noto Sans KR", system-ui, sans-serif;
+}
+
+* { box-sizing: border-box; margin: 0; -webkit-tap-highlight-color: transparent; }
+[hidden] { display: none !important; }
+
+html, body {
+  height: 100%;
+  overflow: hidden;
+  background: #000;
+  color: #fff;
+  overscroll-behavior: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+
+#camera, #overlay { position: fixed; inset: 0; width: 100%; height: 100%; }
+#camera { object-fit: cover; background: #000; }
+#overlay { touch-action: manipulation; }
+
+/* ---------- HUD ---------- */
+#hud {
+  position: fixed;
+  top: max(12px, env(safe-area-inset-top));
+  left: 12px; right: 12px;
+  display: flex; gap: 10px;
+  align-items: flex-start; justify-content: space-between;
+  pointer-events: none;
+}
+#mission-card {
+  display: flex; align-items: center; gap: 12px;
+  max-width: calc(100% - 96px);
+  padding: 10px 18px 10px 10px;
+  background: var(--card); color: var(--ink);
+  border-radius: 24px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+}
+#mission-card.pop { animation: pop 0.45s cubic-bezier(0.2, 1.6, 0.4, 1); }
+#mission-emoji {
+  width: 68px; height: 68px; flex: none;
+  display: grid; place-items: center;
+  font-size: 50px; line-height: 1;
+  border-radius: 18px;
+  background: var(--swatch);
+}
+#mission-word { font-size: 34px; font-weight: 800; letter-spacing: 0.5px; line-height: 1.1; }
+#mission-hint { font-size: 15px; opacity: 0.7; margin-top: 2px; }
+#stars {
+  padding: 8px 14px;
+  background: var(--card); color: var(--ink);
+  font-size: 22px; font-weight: 800;
+  border-radius: 999px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+  white-space: nowrap;
+}
+#stars.bump { animation: pop 0.5s cubic-bezier(0.2, 1.6, 0.4, 1); }
+
+#round-dots {
+  position: fixed;
+  top: calc(max(12px, env(safe-area-inset-top)) + 100px);
+  left: 0; right: 0;
+  display: flex; justify-content: center; gap: 10px;
+  pointer-events: none;
+}
+#round-dots i {
+  width: 14px; height: 14px; border-radius: 50%;
+  background: rgba(255, 255, 255, 0.45);
+  border: 2px solid rgba(0, 0, 0, 0.15);
+  transition: transform 0.2s, background 0.2s;
+}
+#round-dots i.done { background: var(--accent); }
+#round-dots i.now { background: #fff; transform: scale(1.35); }
+
+#controls {
+  position: fixed;
+  bottom: max(18px, env(safe-area-inset-bottom));
+  left: 0; right: 0;
+  display: flex; justify-content: center; gap: 32px;
+}
+.round-btn {
+  width: 84px; height: 84px; border-radius: 50%;
+  border: none;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  background: var(--card); color: var(--ink);
+  font-size: 34px; line-height: 1;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.3);
+}
+.round-btn small { font: 700 11px/1 inherit; font-family: inherit; margin-top: 4px; }
+.round-btn:active { transform: scale(0.92); }
+
+/* ---------- 색깔 미션 조준 원 ---------- */
+#reticle {
+  position: fixed; left: 50%; top: 50%;
+  width: 40vmin; height: 40vmin;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+#reticle svg { width: 100%; height: 100%; overflow: visible; }
+#reticle .track {
+  fill: none;
+  stroke: var(--swatch-solid);
+  stroke-width: 4;
+  stroke-dasharray: 6 6;
+  filter: drop-shadow(0 0 3px rgba(0, 0, 0, 0.6));
+}
+#reticle .progress {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 9;
+  stroke-linecap: round;
+  stroke-dasharray: 0 100;
+  transform: rotate(-90deg);
+  transform-origin: 50% 50%;
+  filter: drop-shadow(0 0 6px var(--accent));
+}
+
+/* ---------- 전체 화면 ---------- */
+.screen {
+  position: fixed; inset: 0;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: 16px; padding: 24px;
+  text-align: center;
+  background: radial-gradient(circle at 50% 30%, #3b2a8a, var(--bg));
+}
+.screen.overlay { background: rgba(27, 20, 64, 0.55); }
+.logo { font-size: 96px; animation: bob 2s ease-in-out infinite; }
+h1 { font-size: 52px; font-weight: 900; color: var(--accent); text-shadow: 0 4px 0 var(--accent-dark); }
+.sub { font-size: 18px; line-height: 1.5; opacity: 0.9; }
+.big-btn {
+  margin-top: 8px; padding: 18px 44px;
+  border: none; border-radius: 999px;
+  background: var(--accent); color: var(--ink);
+  font: inherit; font-size: 26px; font-weight: 800;
+  box-shadow: 0 6px 0 var(--accent-dark);
+}
+.big-btn:active { transform: translateY(4px); box-shadow: 0 2px 0 var(--accent-dark); }
+.big-btn:disabled { opacity: 0.6; }
+.status { min-height: 1.5em; font-size: 15px; line-height: 1.5; opacity: 0.85; }
+.parent-note {
+  position: absolute;
+  bottom: max(16px, env(safe-area-inset-bottom));
+  left: 24px; right: 24px;
+  font-size: 12px; line-height: 1.6; opacity: 0.6;
+}
+
+.burst {
+  width: 210px; height: 210px; border-radius: 50%;
+  display: grid; place-items: center;
+  background: radial-gradient(circle, #fff 0%, var(--accent) 58%, rgba(255, 210, 31, 0) 72%);
+  animation: pop 0.5s cubic-bezier(0.2, 1.6, 0.4, 1);
+}
+#success-emoji { font-size: 110px; }
+#success-word {
+  font-size: 64px; font-weight: 900;
+  text-shadow: 0 4px 0 rgba(0, 0, 0, 0.35);
+  animation: pop 0.5s 0.15s cubic-bezier(0.2, 1.6, 0.4, 1) both;
+}
+.plus-star { font-size: 32px; font-weight: 800; color: var(--accent); animation: rise 1.2s 0.3s ease-out both; }
+
+#confetti { position: fixed; inset: 0; pointer-events: none; overflow: hidden; }
+#confetti i {
+  position: absolute; top: -20px;
+  width: 10px; height: 16px; border-radius: 3px;
+  animation-name: fall; animation-timing-function: linear; animation-fill-mode: forwards;
+}
+
+@keyframes fall { to { transform: translate(var(--dx), 110vh) rotate(var(--rot)); } }
+@keyframes pop { from { transform: scale(0.3); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+@keyframes bob { 50% { transform: translateY(-10px); } }
+@keyframes rise { from { transform: translateY(20px); opacity: 0; } to { transform: none; opacity: 1; } }

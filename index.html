@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+  <meta name="theme-color" content="#1b1440">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <title>Find It! — AR 영어 찾기 놀이</title>
+  <link rel="stylesheet" href="style.css">
+  <!-- 온디바이스 사물 인식 (영상은 기기 밖으로 나가지 않음) -->
+  <script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@4.22.0/dist/tf.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@tensorflow-models/coco-ssd@2.2.3/dist/coco-ssd.min.js"></script>
+  <script type="module" src="js/app.js"></script>
+</head>
+<body>
+  <video id="camera" playsinline muted autoplay></video>
+  <canvas id="overlay"></canvas>
+
+  <!-- 색깔 미션용 조준 원 + 진행 링 -->
+  <div id="reticle" hidden>
+    <svg viewBox="0 0 100 100">
+      <circle class="track" cx="50" cy="50" r="46"/>
+      <circle class="progress" id="reticle-progress" cx="50" cy="50" r="46" pathLength="100"/>
+    </svg>
+  </div>
+
+  <header id="hud" hidden>
+    <div id="mission-card">
+      <span id="mission-emoji"></span>
+      <div>
+        <div id="mission-word"></div>
+        <div id="mission-hint"></div>
+      </div>
+    </div>
+    <div id="stars">⭐ <span id="star-count">0</span></div>
+  </header>
+
+  <div id="round-dots" hidden></div>
+
+  <footer id="controls" hidden>
+    <button id="btn-repeat" class="round-btn" aria-label="다시 듣기">🔊<small>다시 듣기</small></button>
+    <button id="btn-skip" class="round-btn" aria-label="다른 미션">⏭️<small>다른 미션</small></button>
+  </footer>
+
+  <section id="start-screen" class="screen">
+    <div class="logo">🔍</div>
+    <h1>Find It!</h1>
+    <p class="sub">카메라로 집 안의 물건과 색깔을 찾으며<br>영어 단어를 배워요</p>
+    <button id="btn-start" class="big-btn">시작하기 ▶</button>
+    <p id="start-status" class="status"></p>
+    <p class="parent-note">보호자 안내: 카메라 영상은 기기 안에서만 처리되고 어디에도 전송되지 않아요.<br>아이가 휴대폰을 들고 걸어 다니니 꼭 함께 해 주세요.</p>
+  </section>
+
+  <section id="success-screen" class="screen overlay" hidden>
+    <div class="burst"><span id="success-emoji"></span></div>
+    <div id="success-word"></div>
+    <div class="plus-star">+⭐</div>
+  </section>
+
+  <section id="done-screen" class="screen" hidden>
+    <div class="logo">🎉</div>
+    <h1>You did it!</h1>
+    <p class="sub" id="done-text"></p>
+    <button id="btn-again" class="big-btn">한 번 더 ▶</button>
+  </section>
+
+  <div id="confetti"></div>
+</body>
+</html>
